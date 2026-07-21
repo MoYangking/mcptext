@@ -28,6 +28,7 @@
     "dev": "tsx src/index.ts",
     "test": "npm run build && node --import tsx --test test/*.test.ts",
     "check": "tsc -p tsconfig.json --noEmit",
+    "prepare": "npm run build",
     "prepublishOnly": "npm test"
   },
   "keywords": [

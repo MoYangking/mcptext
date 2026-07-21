@@ -67,6 +67,12 @@ npx -y universal-command-mcp@latest --http
 
 服务会自动读取平台注入的 `PORT` 和 `HOST`；设置了 `PORT` 时，即使没有传 `--http` 也会自动进入 HTTP 模式。远程 MCP 客户端应连接 `https://你的域名/mcp`，而不是在客户端再次运行 `npx`。
 
+也可以直接从 GitHub 启动最新源码版本：
+
+```bash
+npx -y github:MoYangking/mcptext --http
+```
+
 ## stdio 模式
 
 ```bash
