@@ -27,7 +27,19 @@
     "start": "node dist/index.js",
     "dev": "tsx src/index.ts",
     "test": "npm run build && node --import tsx --test test/*.test.ts",
-    "check": "tsc -p tsconfig.json --noEmit"
+    "check": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "command",
+    "shell",
+    "windows",
+    "linux"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "engines": {
     "node": ">=20"

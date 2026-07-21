@@ -23,6 +23,42 @@ npm install
 npm run build
 ```
 
+## npx 快速运行
+
+无需全局安装，stdio 模式直接运行：
+
+```bash
+npx -y universal-command-mcp
+```
+
+MCP 客户端配置：
+
+```json
+{
+  "mcpServers": {
+    "command": {
+      "command": "npx",
+      "args": ["-y", "universal-command-mcp"]
+    }
+  }
+}
+```
+
+使用 npx 启动 Streamable HTTP：
+
+```powershell
+$env:MCP_TRANSPORT = "http"
+$env:MCP_HOST = "0.0.0.0"
+$env:MCP_PORT = "3000"
+npx -y universal-command-mcp --http
+```
+
+Linux：
+
+```bash
+MCP_TRANSPORT=http MCP_HOST=0.0.0.0 MCP_PORT=3000 npx -y universal-command-mcp --http
+```
+
 ## stdio 模式
 
 ```bash
