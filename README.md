@@ -59,6 +59,14 @@ Linux：
 MCP_TRANSPORT=http MCP_HOST=0.0.0.0 MCP_PORT=3000 npx -y universal-command-mcp --http
 ```
 
+远程部署平台通常只需要启动命令：
+
+```bash
+npx -y universal-command-mcp@latest --http
+```
+
+服务会自动读取平台注入的 `PORT` 和 `HOST`；设置了 `PORT` 时，即使没有传 `--http` 也会自动进入 HTTP 模式。远程 MCP 客户端应连接 `https://你的域名/mcp`，而不是在客户端再次运行 `npx`。
+
 ## stdio 模式
 
 ```bash
@@ -103,7 +111,7 @@ PowerShell：
 
 ```powershell
 $env:MCP_TRANSPORT = "http"
-$env:MCP_HOST = "127.0.0.1"
+$env:MCP_HOST = "0.0.0.0"
 $env:MCP_PORT = "3000"
 npm start
 ```
@@ -111,10 +119,10 @@ npm start
 Linux：
 
 ```bash
-MCP_TRANSPORT=http MCP_HOST=127.0.0.1 MCP_PORT=3000 npm start
+MCP_TRANSPORT=http MCP_HOST=0.0.0.0 MCP_PORT=3000 npm start
 ```
 
-MCP 地址为 `http://127.0.0.1:3000/mcp`，健康检查为 `GET /health`。
+MCP 地址为 `http://服务器地址:3000/mcp`，健康检查为 `GET /health`。HTTP 模式默认监听 `0.0.0.0`，并兼容 `MCP_PORT`/`PORT` 和 `MCP_HOST`/`HOST`。
 
 如果你的 Bearer Token 网关运行在另一台机器或容器中，可设置 `MCP_HOST=0.0.0.0`，再由网关转发 `/mcp`。
 

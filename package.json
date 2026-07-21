@@ -1,6 +1,6 @@
 {
   "name": "universal-command-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Cross-platform MCP server for executing shell commands on Windows and Linux",
   "type": "module",
   "main": "dist/index.js",

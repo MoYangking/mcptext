@@ -23,7 +23,7 @@ function getTransportName(): TransportName {
     return "stdio";
   }
 
-  const configured = (process.env.MCP_TRANSPORT || "stdio").toLowerCase();
+  const configured = (process.env.MCP_TRANSPORT || (process.env.PORT ? "http" : "stdio")).toLowerCase();
   if (configured !== "stdio" && configured !== "http") {
     throw new Error(`Unsupported MCP_TRANSPORT: ${configured}`);
   }
@@ -38,12 +38,13 @@ async function startStdio(): Promise<void> {
 }
 
 async function startHttp(): Promise<void> {
-  const host = process.env.MCP_HOST || "127.0.0.1";
-  const port = Number(process.env.MCP_PORT || "3000");
+  const host = process.env.MCP_HOST || process.env.HOST || "0.0.0.0";
+  const rawPort = process.env.MCP_PORT || process.env.PORT || "3000";
+  const port = Number(rawPort);
   const path = process.env.MCP_PATH || "/mcp";
 
   if (!Number.isSafeInteger(port) || port < 1 || port > 65535) {
-    throw new Error(`Invalid MCP_PORT: ${process.env.MCP_PORT}`);
+    throw new Error(`Invalid MCP_PORT/PORT: ${rawPort}`);
   }
   if (!path.startsWith("/")) {
     throw new Error("MCP_PATH must start with /");

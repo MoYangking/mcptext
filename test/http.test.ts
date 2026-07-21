@@ -32,13 +32,13 @@ async function waitForHealth(url: string, child: ChildProcess, getLogs: () => st
 test("serves execute_command over Streamable HTTP", async () => {
   const port = 31_000 + (process.pid % 1_000);
   let logs = "";
+  const environment = { ...process.env, PORT: String(port) };
+  delete environment.MCP_TRANSPORT;
+  delete environment.MCP_HOST;
+  delete environment.MCP_PORT;
+  delete environment.HOST;
   const child = spawn(process.execPath, [path.resolve("dist/index.js")], {
-    env: {
-      ...process.env,
-      MCP_TRANSPORT: "http",
-      MCP_HOST: "127.0.0.1",
-      MCP_PORT: String(port),
-    },
+    env: environment,
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
   });
