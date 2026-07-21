@@ -10,6 +10,7 @@
 - Linux/macOS 默认使用 `/bin/sh -c`
 - 可显式选择 `cmd`、`powershell`、`pwsh`、`sh`、`bash`
 - 支持工作目录、环境变量、stdin、超时和输出编码
+- 支持本地将 UTF-8 命令编码为 Base64，再由 MCP 服务端严格解码执行
 - 返回 stdout、stderr、退出码、信号、耗时和截断状态
 - 同时支持 stdio 和无状态 Streamable HTTP
 - 导出 `createCommandServer()`，可以直接嵌入已有 MCP/HTTP 服务
@@ -134,6 +135,8 @@ MCP 地址为 `http://服务器地址:3000/mcp`，健康检查为 `GET /health`�
 
 ## 工具参数
 
+### 明文命令：`execute_command`
+
 ```json
 {
   "command": "whoami",
@@ -149,6 +152,36 @@ MCP 地址为 `http://服务器地址:3000/mcp`，健康检查为 `GET /health`�
   "outputEncoding": "utf8"
 }
 ```
+
+### Base64 命令：`execute_base64_command`
+
+先在客户端本地把完整命令按 UTF-8 编码为标准 Base64。
+
+PowerShell：
+
+```powershell
+$command = "whoami"
+$commandBase64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($command))
+```
+
+Linux/macOS：
+
+```bash
+command_base64=$(printf %s 'whoami' | base64 | tr -d '\n')
+```
+
+调用 MCP 工具时传入：
+
+```json
+{
+  "commandBase64": "d2hvYW1p",
+  "shell": "auto",
+  "timeoutMs": 120000,
+  "outputEncoding": "utf8"
+}
+```
+
+服务端会验证 Base64 格式、严格按 UTF-8 解码，然后使用与 `execute_command` 相同的执行链路。Base64 只是传输编码，不提供加密、鉴权或权限隔离；远程 HTTP 部署仍应放在可信鉴权层之后。
 
 - `timeoutMs: 0`：不设置超时。
 - `maxOutputBytes: 0`：不限制保留的 stdout/stderr 大小。
@@ -178,6 +211,17 @@ const result = await executeCommand({
   command: "uname -a",
   shell: "bash",
   timeoutMs: 0,
+});
+```
+
+Base64 API：
+
+```ts
+import { executeBase64Command } from "universal-command-mcp";
+
+const result = await executeBase64Command({
+  commandBase64: Buffer.from("uname -a", "utf8").toString("base64"),
+  shell: "bash",
 });
 ```
 

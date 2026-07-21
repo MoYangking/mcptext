@@ -1,5 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import process from "node:process";
+import { TextDecoder } from "node:util";
 import iconv from "iconv-lite";
 
 export const shellNames = ["auto", "cmd", "powershell", "pwsh", "sh", "bash"] as const;
@@ -17,6 +18,10 @@ export interface ExecuteCommandOptions {
   maxOutputBytes?: number;
   outputEncoding?: string;
   signal?: AbortSignal;
+}
+
+export interface ExecuteBase64CommandOptions extends Omit<ExecuteCommandOptions, "command"> {
+  commandBase64: string;
 }
 
 export interface ExecuteCommandResult {
@@ -149,6 +154,45 @@ function terminateProcessTree(child: ChildProcessWithoutNullStreams): void {
 
 function decodeOutput(collector: OutputCollector, encoding: string): string {
   return iconv.decode(Buffer.concat(collector.chunks), encoding);
+}
+
+export function decodeBase64Command(commandBase64: string): string {
+  if (
+    commandBase64.length === 0 ||
+    commandBase64.length % 4 !== 0 ||
+    !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(commandBase64)
+  ) {
+    throw new Error("commandBase64 must be canonical standard Base64 without whitespace");
+  }
+
+  const commandBytes = Buffer.from(commandBase64, "base64");
+  if (commandBytes.toString("base64") !== commandBase64) {
+    throw new Error("commandBase64 must be canonical standard Base64 without whitespace");
+  }
+
+  let command: string;
+  try {
+    command = new TextDecoder("utf-8", { fatal: true }).decode(commandBytes);
+  } catch {
+    throw new Error("commandBase64 must decode to valid UTF-8 text");
+  }
+
+  if (command.trim().length === 0) {
+    throw new Error("Decoded command must not be empty");
+  }
+  if (command.includes("\0")) {
+    throw new Error("Decoded command must not contain null bytes");
+  }
+
+  return command;
+}
+
+export async function executeBase64Command(options: ExecuteBase64CommandOptions): Promise<ExecuteCommandResult> {
+  const { commandBase64, ...executeOptions } = options;
+  return await executeCommand({
+    ...executeOptions,
+    command: decodeBase64Command(commandBase64),
+  });
 }
 
 export async function executeCommand(options: ExecuteCommandOptions): Promise<ExecuteCommandResult> {
