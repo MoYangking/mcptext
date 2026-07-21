@@ -37,7 +37,7 @@ test("serves execute_command over Streamable HTTP", async () => {
   delete environment.MCP_HOST;
   delete environment.MCP_PORT;
   delete environment.HOST;
-  const child = spawn(process.execPath, [path.resolve("dist/index.js")], {
+  const child = spawn(process.execPath, [path.resolve("dist/index.js"), "--http"], {
     env: environment,
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,

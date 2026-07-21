@@ -9,7 +9,7 @@ test("exposes and calls execute_command over MCP stdio", async () => {
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [path.resolve("dist/index.js")],
-    env: { ...process.env, MCP_TRANSPORT: "stdio" } as Record<string, string>,
+    env: { ...process.env, MCP_TRANSPORT: "stdio", PORT: "39999" } as Record<string, string>,
     stderr: "pipe",
   });
   const client = new Client({ name: "command-mcp-test", version: "1.0.0" });

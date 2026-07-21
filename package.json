@@ -3,12 +3,12 @@
   "version": "1.0.1",
   "description": "Cross-platform MCP server for executing shell commands on Windows and Linux",
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "main": "dist/api.js",
+  "types": "dist/api.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js"
     },
     "./command": {
       "types": "./dist/command.d.ts",
@@ -39,6 +39,16 @@
     "windows",
     "linux"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoYangking/mcptext.git"
+  },
+  "author": "moyang",
+  "homepage": "https://github.com/MoYangking/mcptext#readme",
+  "bugs": {
+    "url": "https://github.com/MoYangking/mcptext/issues"
+  },
+  "mcpName": "io.github.moyangking/mcptext",
   "publishConfig": {
     "access": "public"
   },
